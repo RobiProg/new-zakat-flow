@@ -1,0 +1,560 @@
+{
+  "info": {
+    "_postman_id": "8a3b5a6c-7d9e-4f1b-a2c3-d4e5f6a7b8c9",
+    "name": "Zakat Flow API",
+    "description": "Comprehensive Postman collection for testing Zakat Flow API endpoints. Includes environment variable setups, automated Bearer Token extraction for User & Admin, calculation models, and distribution logs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00. Base Check",
+      "item": [
+        {
+          "name": "Get API Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            },
+            "description": "Checks the API status to ensure the server is running and healthy."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01. Authentication",
+      "item": [
+        {
+          "name": "Register (User)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Regular User\",\n  \"email\": \"user@zakatflow.com\",\n  \"password\": \"password123\",\n  \"role\": \"user\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registers a new user with standard 'user' privileges. Response returns user details and a JWT token."
+          },
+          "response": []
+          
+        },
+        {
+          "name": "Register (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@zakatflow.com\",\n  \"password\": \"password123\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registers a new user with 'admin' privileges. Response returns admin details and a JWT token."
+          },
+          "response": []
+        },
+        {
+          "name": "Login (User)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.token) {",
+                  "    pm.collectionVariables.set(\"userToken\", response.token);",
+                  "    console.log(\"User token set to collection variables: \", response.token.substring(0, 15) + \"...\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@zakatflow.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authenticates a standard user. Automatically stores the returned JWT token into the `userToken` collection variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.token) {",
+                  "    pm.collectionVariables.set(\"adminToken\", response.token);",
+                  "    console.log(\"Admin token set to collection variables: \", response.token.substring(0, 15) + \"...\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@zakatflow.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authenticates an admin user. Automatically stores the returned JWT token into the `adminToken` collection variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Retrieves the currently authenticated user's profile details. Requires Bearer Token authentication (`userToken`)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. System Settings",
+      "item": [
+        {
+          "name": "Get Settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "settings"
+              ]
+            },
+            "description": "Gets the active metal market prices (gold and silver price per gram) and Nisab weights. Accessible by anyone without authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Settings (Admin Only)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"goldPricePerGram\": 82.50,\n  \"silverPricePerGram\": 1.15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "settings"
+              ]
+            },
+            "description": "Updates active gold and silver market prices. Requires Bearer Token authentication from an Admin (`adminToken`)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. Zakat Calculations",
+      "item": [
+        {
+          "name": "Calculate Zakat (Ad-hoc / Public)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assets\": {\n    \"cash\": 25000.00,\n    \"gold\": 5400.00,\n    \"silver\": 800.00,\n    \"investments\": 12500.00,\n    \"receivables\": 1500.00,\n    \"businessAssets\": 0.00\n  },\n  \"liabilities\": {\n    \"debts\": 4500.00,\n    \"bills\": 1200.00\n  },\n  \"nisabMetal\": \"silver\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/zakat/calculate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "zakat",
+                "calculate"
+              ]
+            },
+            "description": "Calculates Zakat obligations on-the-fly without saving the results to the database. Uses either `gold` or `silver` Nisab thresholds."
+          },
+          "response": []
+        },
+        {
+          "name": "Save Zakat Calculation (User Profile)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response._id) {",
+                  "    pm.collectionVariables.set(\"lastCalculationId\", response._id);",
+                  "    console.log(\"Saved last calculation ID: \", response._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assets\": {\n    \"cash\": 15000.00,\n    \"gold\": 3200.00,\n    \"silver\": 450.00,\n    \"investments\": 6000.00,\n    \"receivables\": 500.00,\n    \"businessAssets\": 2500.00\n  },\n  \"liabilities\": {\n    \"debts\": 3000.00,\n    \"bills\": 800.00\n  },\n  \"nisabMetal\": \"silver\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/zakat/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "zakat",
+                "history"
+              ]
+            },
+            "description": "Calculates and saves Zakat record to the authenticated user's history. Automatically stores the resulting calculation ID into `lastCalculationId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Zakat Calculation History",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/zakat/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "zakat",
+                "history"
+              ]
+            },
+            "description": "Retrieves a list of all saved Zakat calculations for the logged-in user, ordered by date (newest first)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Zakat Calculation By ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/zakat/history/{{lastCalculationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "zakat",
+                "history",
+                "{{lastCalculationId}}"
+              ]
+            },
+            "description": "Retrieves the full record of a specific calculation by its MongoDB object ID. Requires the user to be the owner of the calculation (or an admin)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. Zakat Distributions",
+      "item": [
+        {
+          "name": "Log Zakat Payment / Distribution",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response._id) {",
+                  "    pm.collectionVariables.set(\"lastPaymentId\", response._id);",
+                  "    console.log(\"Saved last payment ID: \", response._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"calculationId\": \"{{lastCalculationId}}\",\n  \"amount\": 350.00,\n  \"category\": \"poor\",\n  \"recipientDetails\": \"Ansar Refugee Center\",\n  \"notes\": \"Direct distribution to refugee aid programs\",\n  \"paymentDate\": \"2026-07-06T02:38:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments"
+              ]
+            },
+            "description": "Logs a new Zakat distribution towards a specific Quranic Asnaf category (poor, needy, administrators, reconciliation, slaves, debtors, cause-of-allah, wayfarer). Optionally connects to a calculation ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Zakat Payments History",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments"
+              ]
+            },
+            "description": "Retrieves all logged Zakat payments for the authenticated user, sorted by date (newest first)."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "userToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lastCalculationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lastPaymentId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

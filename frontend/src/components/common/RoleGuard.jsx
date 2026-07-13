@@ -1,0 +1,28 @@
+import React from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '@/context/AuthContext';
+
+const RoleGuard = ({ children, roles = [] }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-10 h-10 border-4 border-lavender-wash border-t-royal-signal rounded-full animate-spin" />
+          <span className="font-sans text-[14px] text-ash-helper font-medium">
+            Verifying access...
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user || (roles.length > 0 && !roles.includes(user.role))) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+};
+
+export default RoleGuard;
